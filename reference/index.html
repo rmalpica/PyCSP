@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/img/logo.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -59,7 +59,7 @@
     
       <link rel="stylesheet" href="../assets/css/pycsp.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1323,6 +1323,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#PyCSP.Functions.limitToDissipative" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        limitToDissipative
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#PyCSP.Functions.detectFrozenModes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2066,6 +2077,17 @@
         
       </ul>
     </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#PyCSP.Functions.limitToDissipative" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        limitToDissipative
+      
+    </span>
+  </a>
   
 </li>
         
@@ -3112,6 +3134,25 @@ Returns [evals,Revec,Levec,amplitudes].</p>
 <div class="doc doc-object doc-function">
 
 
+<h3 id="PyCSP.Functions.limitToDissipative" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">limitToDissipative</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">evals</span><span class="p">)</span></code>
+
+<a href="#PyCSP.Functions.limitToDissipative" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Largest number of exhausted modes, not larger than M, such that every exhausted mode is
+dissipative. Modes are ordered fastest first and the exhausted modes are 0..M-1.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h3 id="PyCSP.Functions.detectFrozenModes" class="doc doc-heading">
             <code class="highlight language-python"><span class="n">detectFrozenModes</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">stateYT</span><span class="p">,</span> <span class="n">Revec</span><span class="p">,</span> <span class="n">Levec</span><span class="p">,</span> <span class="n">Smat</span><span class="p">,</span> <span class="n">rvec</span><span class="p">,</span> <span class="n">rtol</span><span class="p">,</span> <span class="n">atol</span><span class="p">)</span></code>
 
@@ -3402,7 +3443,8 @@ Proj_i must be a nv-long array. Returns a 2Nr-long array</p>
 
     <div class="doc doc-contents first">
 
-        <p>Created on Tue Jan  5 12:26:32 2021</p>
+        <p>Created on Tue Jan  5 12:26:32 2021
+Modified on Fri Dec 18 2026: number of exhausted modes reused from the previous step limited to dissipative modes (see integrate())</p>
 <p>@author: Riccardo Malpica Galassi, Sapienza University, Roma, Italy</p>
 
 
@@ -3447,6 +3489,8 @@ Proj_i must be a nv-long array. Returns a 2Nr-long array</p>
 
         <p>Created on Mon Sep  11 15:41:22 2023
 Last update on Wed Nov 20 2024
+Modified on Thu Dec 17 2026: head-correction amplitudes evaluated at the start of the step (see integrate())
+Modified on Fri Dec 18 2026: tail size reused from the previous step limited to dissipative modes (see integrate())
 @author: Riccardo Malpica Galassi, Sapienza University, Roma, Italy</p>
 
 
