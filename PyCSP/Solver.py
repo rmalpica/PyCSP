@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Created on Tue Jan  5 12:26:32 2021
+Modified on Fri Dec 18 2026: number of exhausted modes reused from the previous step limited to dissipative modes (see integrate())
 
 @author: Riccardo Malpica Galassi, Sapienza University, Roma, Italy
 """
@@ -144,6 +145,9 @@ class CSPsolver:
         yold = self.y
         A,B,f,lam,tau = self.CSPcore(yold)
         #apply radical correction and advance to yman
+        # CHANGE (18 Dec 2026): M comes from the previous step; in the basis of the new state one of its
+        # modes may no longer be dissipative, and such a mode cannot be exhausted (cspF.limitToDissipative).
+        self._M = cspF.limitToDissipative(self.M,lam)
         self._Rc = RCorr(A,f,lam,self.M)
         yman = self.radical_correction()
         self._y = yman

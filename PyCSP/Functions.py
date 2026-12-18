@@ -527,26 +527,30 @@ def findM(n_elements, stateYT, evals, Revec, tau, f, rtol, atol):
     pair_check_modes = pair_check[:nModes - 1]
     
     # Slice arrays to get only non-conserved modes
-    Revec_modes = Revec[:nModes - 1]  # Shape: (nModes - 1, n_elements)
-    f_modes = f[:nModes - 1]          # Shape: (nModes - 1,)
-    tau_modes = tau_shifted[:nModes - 1]  # Shape: (nModes - 1,)
-    lam_modes = real_evals[:nModes - 1]   # Shape: (nModes - 1,)
+    # Only dissipative modes can be exhausted (see limitToDissipative). Candidates
+    # are the modes faster than the first non-dissipative one, so findM returns at most nCand.
+    nCand = limitToDissipative(nModes - 1, evals)
+    Revec_modes = Revec[:nCand]  # Shape: (nCand, n_elements)
+    f_modes = f[:nCand]          # Shape: (nCand,)
+    tau_modes = tau_shifted[:nCand]  # Shape: (nCand,)
+    lam_modes = real_evals[:nCand]   # Shape: (nCand,)
     
     # Compute mode contributions
-    delwMi = modeContribution(Revec_modes, f_modes, tau_modes, lam_modes)  # Shape: (nModes - 1, n_elements)
+    delwMi = modeContribution(Revec_modes, f_modes, tau_modes, lam_modes)  # Shape: (nCand, n_elements)
     
     # Compute cumulative sums over modes
-    delw_cumulative = np.cumsum(delwMi, axis=0)  # Shape: (nModes - 1, n_elements)
+    delw_cumulative = np.cumsum(delwMi, axis=0)  # Shape: (nCand, n_elements)
     
     # Compute the condition for each mode
-    condition = np.any(np.abs(delw_cumulative) > ewt, axis=1)  # Shape: (nModes - 1,)
+    condition = np.any(np.abs(delw_cumulative) > ewt, axis=1)  # Shape: (nCand,)
     
     # Find the first index where condition is True
     indices = np.where(condition)[0]
     
     if len(indices) == 0:
-        # If no condition is met, return the last mode index
-        return nModes - 1
+        # If no condition is met, all candidates are exhausted (nCand = nModes - 1 without
+        # non-dissipative modes, as in v1.5.0)
+        return nCand
     else:
         j = indices[0]
         if j == 0:
@@ -557,6 +561,13 @@ def findM(n_elements, stateYT, evals, Revec, tau, f, rtol, atol):
                 return j - 1
             else:
                 return j
+
+def limitToDissipative(M, evals):
+    """Largest number of exhausted modes, not larger than M, such that every exhausted mode is
+    dissipative. Modes are ordered fastest first and the exhausted modes are 0..M-1.
+    """
+    nondiss = np.flatnonzero(evals[:M].real >= 0.0)
+    return int(nondiss[0]) if nondiss.size else M
 
 def setEwt(y, rtol, atol):
     absy = np.abs(y)

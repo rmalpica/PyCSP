@@ -3,6 +3,8 @@
 """
 Created on Mon Sep  11 15:41:22 2023
 Last update on Wed Nov 20 2024
+Modified on Thu Dec 17 2026: head-correction amplitudes evaluated at the start of the step (see integrate())
+Modified on Fri Dec 18 2026: tail size reused from the previous step limited to dissipative modes (see integrate())
 @author: Riccardo Malpica Galassi, Sapienza University, Roma, Italy
 """
 import numpy as np
@@ -290,6 +292,9 @@ class GScheme:
         self.CSPcore(yold)
         
         #apply tail correction and advance to ysol
+        #T comes from the previous step; in the basis of the new state one of its
+        # modes may no longer be dissipative, and such a mode cannot be exhausted (cspF.limitToDissipative).
+        self._T = cspF.limitToDissipative(self.T,self.lam)
         self._Tc = TCorr(self.A,self.f,self.lam,self.T)
         ysol = self.tail_correction()
         self._y = ysol
@@ -303,13 +308,17 @@ class GScheme:
         #calc new H
         self._H = self.CSPslowModes(ysol,self.lam,self.A,self.B,self.dt,self.csprtolH,self.cspatolH,self.T) 
         
+        # The head-correction amplitudes are now evaluated at the START of
+        # the step (ysol, where the active RK4 integration begins), not at its end (ya).
+        # To restore the v1.5.0 behaviour, compute fhead with self.CSPamplitudes(ya,self.B) after RK4gsc.
+        fhead = self.CSPamplitudes(ysol,self.B)
+
         #advance in time active dynamics to ya
         ya = self.RK4gsc(self.A,self.B)
         
-        #calc Hc in ystar               
+        #calc Hc with the start-of-step amplitudes (see CHANGE above)
         self._y = ya
-        f = self.CSPamplitudes(ya,self.B)
-        self._Hc = HCorr(self.A,f,self.lam,self.H,self._gas.n_elements,self.dt)
+        self._Hc = HCorr(self.A,fhead,self.lam,self.H,self._gas.n_elements,self.dt)
         #apply head correction and advance to ystar
         ystar = self.head_correction()
 

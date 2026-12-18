@@ -1,4 +1,5 @@
 # PyCSP
+[![Documentation Status](https://img.shields.io/badge/docs-online-success)](https://rmalpica.github.io/PyCSP/)
 ![Screenshot](logo.png)
 A collection of tools based on Computational Singular Perturbation for the analysis of chemically reacting systems. 
 Requires cantera >= 3.0, numpy, matplotlib, pandas. Tested with the latest Cantera release (3.2.0) and with Cantera 3.0. (for older versions of Cantera, i.e. Cantera>=2.5, download release v1.2.1)
